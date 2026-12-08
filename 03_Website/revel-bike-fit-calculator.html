@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark">
+<title>Revel bike fit</title>
+<!-- Optional web fonts stand in for Saans and GT Pressura. If you have the licensed
+     font files, add @font-face rules for "Saans" and "GT Pressura" and they will be used first. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500&family=DM+Mono:wght@300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    --purple: #7d00ea;
+    --bright: #efebff;
+    --dark: #0e0c14;
+    --line: rgba(239, 235, 255, 0.22);
+    --soft: rgba(239, 235, 255, 0.06);
+    --headline: "Saans", "Hanken Grotesk", "Avenir Next", "Segoe UI", system-ui, -apple-system, Helvetica, Arial, sans-serif;
+    --detail: "GT Pressura", "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  html { scroll-padding-top: env(safe-area-inset-top, 0px); background: var(--dark); }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--dark);
+    color: var(--bright);
+    font-family: var(--headline);
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  .detail { font-family: var(--detail); font-weight: 300; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; }
+
+  /* Hero: purple light-streak texture with the revolutions mark behind */
+  .hero { position: relative; overflow: hidden; border-bottom: 1px solid var(--line); }
+  .streaks {
+    position: absolute; inset: -20% -10%;
+    background:
+      linear-gradient(90deg, transparent 0%, rgba(239,235,255,0.55) 38%, rgba(125,0,234,0.0) 70%) 0 46% / 100% 2px no-repeat,
+      linear-gradient(90deg, rgba(125,0,234,0) 5%, rgba(190,140,255,0.75) 45%, rgba(125,0,234,0) 85%) 0 58% / 100% 26px no-repeat,
+      linear-gradient(90deg, rgba(125,0,234,0) 0%, rgba(125,0,234,0.9) 55%, rgba(125,0,234,0) 100%) 0 36% / 100% 40px no-repeat,
+      linear-gradient(90deg, rgba(60,0,120,0.0) 0%, rgba(90,0,180,0.85) 30%, rgba(125,0,234,0) 90%) 0 70% / 100% 34px no-repeat,
+      radial-gradient(ellipse at 78% 60%, rgba(125,0,234,0.55), transparent 60%);
+    filter: blur(14px);
+    opacity: 0.9;
+  }
+  .ring-bg { position: absolute; right: -60px; top: 50%; width: 420px; height: 420px; transform: translateY(-50%); opacity: 0.22; }
+  .hero-inner { position: relative; max-width: 960px; margin: 0 auto; padding: 36px 24px 44px; }
+  .brand { display: flex; align-items: center; gap: 14px; margin-bottom: 56px; }
+  .brand svg { width: 44px; height: 44px; flex: none; }
+  .brand .detail { color: var(--bright); }
+  h1 { font-size: clamp(2.6rem, 9vw, 5rem); line-height: 0.98; letter-spacing: -0.04em; margin: 0 0 14px; font-weight: 500; }
+  .tag { margin: 0; color: var(--bright); }
+
+  main { max-width: 960px; margin: 0 auto; padding: 0 24px 64px; }
+  .block { display: grid; grid-template-columns: 64px 1fr; gap: 0 24px; padding-top: 36px; }
+  .rail { border-right: 1px solid var(--line); padding-right: 16px; color: var(--bright); opacity: 0.8; }
+  .rail .detail { display: block; }
+  h2 { font-size: 1.5rem; margin: 0 0 20px; letter-spacing: -0.03em; font-weight: 500; }
+
+  .markers { display: grid; gap: 22px 28px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  label.marker { display: block; }
+  .marker .name { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+  .swatch { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--bright); flex: none; }
+  input[type="number"] {
+    width: 100%; padding: 8px 0 10px; font: inherit; font-size: 2rem; letter-spacing: -0.03em;
+    color: var(--bright); background: transparent;
+    border: 0; border-bottom: 1px solid var(--line); border-radius: 0; outline: none;
+    -moz-appearance: textfield; appearance: textfield;
+  }
+  input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type="number"]:focus { border-bottom-color: var(--purple); box-shadow: 0 1px 0 0 var(--purple); }
+  input[type="number"].invalid { border-bottom: 2px solid var(--bright); background: rgba(125,0,234,0.25); }
+  input[type="number"]:focus-visible { outline: 2px solid var(--bright); outline-offset: 4px; }
+
+  .actions { display: flex; gap: 12px; margin-top: 30px; flex-wrap: wrap; }
+  button {
+    font: inherit; font-size: 1.05rem; padding: 13px 28px; border-radius: 999px; cursor: pointer;
+    border: 1px solid var(--purple); background: var(--purple); color: var(--bright);
+  }
+  button:hover { background: #9230ff; border-color: #9230ff; }
+  button.secondary { background: transparent; border-color: var(--line); }
+  button.secondary:hover { background: var(--soft); border-color: var(--bright); }
+  button:focus-visible { outline: 2px solid var(--bright); outline-offset: 3px; }
+
+  .settings { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+  .setting {
+    position: relative; overflow: hidden; border-radius: 20px; min-height: 190px; padding: 20px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    background: var(--purple);
+    color: var(--bright);
+  }
+  .setting::before {
+    content: ""; position: absolute; width: 260px; height: 260px; border-radius: 50%;
+    right: -90px; bottom: -110px;
+    background: radial-gradient(circle at 40% 40%, rgba(239,235,255,0.75), rgba(190,140,255,0.35) 45%, rgba(125,0,234,0) 70%);
+    filter: blur(6px);
+  }
+  .setting .label, .setting .value { position: relative; }
+  .setting .value { font-size: 4.2rem; line-height: 1; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .setting .err { position: relative; margin-top: 6px; opacity: 0.85; }
+  .figure-wrap { margin-top: 40px; }
+  .figure-wrap h2 { margin-bottom: 14px; }
+  .figure {
+    border: 1px solid var(--line); border-radius: 20px; padding: 10px 10px 6px;
+    background: radial-gradient(ellipse at 70% 40%, rgba(125,0,234,0.28), rgba(125,0,234,0) 65%), var(--soft);
+  }
+  .figure svg { display: block; width: 100%; height: auto; max-height: 560px; }
+  .caption { margin: 6px 12px 0; text-align: center; opacity: .9; }
+  .pedal { display: flex; align-items: center; gap: 16px; padding: 8px 12px 10px; }
+  .pedal input[type="range"] { flex: 1; accent-color: var(--purple); }
+  [hidden] { display: none !important; }
+
+  @media (max-width: 560px) {
+    .block { grid-template-columns: 1fr; }
+    .rail { border-right: 0; border-bottom: 1px solid var(--line); padding: 0 0 10px; margin-bottom: 18px; }
+    .brand { margin-bottom: 36px; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .setting { transition: transform .2s ease; }
+    .setting:hover { transform: translateY(-3px); }
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="streaks" aria-hidden="true"></div>
+  <svg class="ring-bg" viewBox="0 0 120 120" fill="none" stroke="#efebff" stroke-width="6" aria-hidden="true">
+    <circle cx="48" cy="58" r="32"/><circle cx="58" cy="50" r="32"/><circle cx="66" cy="62" r="32"/>
+  </svg>
+  <div class="hero-inner">
+    <div class="brand">
+      <svg viewBox="0 0 120 120" fill="none" stroke="#efebff" stroke-width="7" role="img" aria-label="Revel">
+        <circle cx="48" cy="58" r="32"/><circle cx="58" cy="50" r="32"/><circle cx="66" cy="62" r="32"/>
+      </svg>
+      <span class="detail">Revel Durham</span>
+    </div>
+    <h1>Bike fit</h1>
+    <p class="tag detail">Don’t ride, revel</p>
+  </div>
+</header>
+
+<main>
+  <div class="block">
+    <div class="rail"><span class="detail">Input</span></div>
+    <div>
+      <h2>Marker readings</h2>
+      <div class="markers" id="markers"></div>
+      <div class="actions">
+        <button type="button" id="calc">Calculate settings</button>
+        <button type="button" class="secondary" id="reset">Clear</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="block" id="results" hidden>
+    <div class="rail"><span class="detail">Output</span></div>
+    <div>
+      <h2>Your Revel settings</h2>
+      <div class="settings" id="settings"></div>
+      <div class="figure-wrap">
+        <h2>On the bike</h2>
+        <div class="figure">
+          <svg id="figure" role="img" aria-label="Stick figure of the rider on the Revel bike at the recommended settings"></svg>
+          <div class="pedal">
+            <span class="detail">Pedal position</span>
+            <input type="range" id="pedal" min="0" max="360" step="1" value="180" aria-label="Pedal position">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+/* ===================== INPUT LABELS (edit freely) =====================
+   One entry per marker. `color` is only the swatch beside the input;
+   change it to match the color on your ruler. `key` must stay as is. */
+const MARKERS = [
+  { key: "wrist",    label: "Wrist height (cm)",    color: "#ffffff" },
+  { key: "hip",      label: "Hip height (cm)",      color: "#7d00ea" },
+  { key: "elbow",    label: "Elbow height (cm)",    color: "#8c8c8c" },
+  { key: "shoulder", label: "Shoulder height (cm)", color: "#ffffff" }
+];
+
+// Set to true to show each setting's typical error under its value
+const SHOW_TYPICAL_ERROR = false;
+
+
+/* ===== MODEL: direct port of revel_bike_fit.py (no other models used) ===== */
+
+// TRAINED COEFFICIENTS (22 riders, excluded: Avi, Julia)
+const SADDLE_HEIGHT_COEF = { 1: -1.4998757222795263, 2: 2.9356522798052733, 4: -1.1661452595750983 };
+const SADDLE_FOREAFT_COEF = { 1: 0.009052093499870068, 2: -0.00911062217673174,
+                              3: 0.04808433593297678, 4: -0.05544075020993025 };
+const BAR_HEIGHT_COEF = { const: 2.4323413082660537, min: -0.06107447478117521, max: 0.43704566586995797 };
+const BAR_FOREAFT_COEF = { const: -21.378469502968592, min: -1.0857550647361678, max: 1.2964032266863343 };
+const EXPECTED_ERROR = { saddle_h: 0.75, saddle_fa: 1.23, bar_h: 0.66, bar_fa: 1.91 };
+
+// FIXED CONSTANTS: anatomy, biomechanics, Revel bike geometry (cm, degrees)
+const FEMUR_RATIO = 0.462, TIBIA_RATIO = 0.464;
+const CRANK_R = 19.0;
+const KNEE_TOP = [115.0, 110.0];
+const KNEE_BOTTOM = [35.0, 25.0];
+
+const SADDLE_REF = [-16.0, 45.5];
+const SADDLE_H_STEP = [-0.86, 2.35];
+const SADDLE_FA_DX = -0.67;
+const BAR_REF = [44.0, 68.5];
+const BAR_H_STEP = [-0.22, 2.49];
+const BAR_FA_DX = 0.71;
+
+const BACK_ANGLE = [50, 65];
+const SHOULDER_WRIST_ANGLE = [65, 75];
+const ELBOW_FLEXION = [11, 27];
+const SHOULDER_ELBOW_LIMITS = [60.0, 70.0];
+
+const SETTING_LIMITS = { saddle_h: [0, 13], saddle_fa: [-5, 6], bar_h: [0, 5.5], bar_fa: [-12, 3] };
+
+const rad = d => d * Math.PI / 180;
+const deg = r => r * 180 / Math.PI;
+
+// Python/numpy round(): halves go to the nearest even number
+function roundHalfEven(x) {
+  const f = Math.floor(x), diff = x - f;
+  if (diff < 0.5) return f;
+  if (diff > 0.5) return f + 1;
+  return f % 2 === 0 ? f : f + 1;
+}
+
+function clip(v, key) {
+  const lo = SETTING_LIMITS[key][0], hi = SETTING_LIMITS[key][1];
+  return Math.min(Math.max(v, lo), hi) + 0;   // + 0 avoids a negative zero
+}
+
+// STAGE 1: saddle (from hip height only)
+function saddleSettings(hip) {
+  const femur = FEMUR_RATIO * hip, tibia = TIBIA_RATIO * hip;
+  const hipToPedal = flexion =>
+    Math.sqrt(femur * femur + tibia * tibia - 2 * femur * tibia * Math.cos(rad(180 - flexion)));
+
+  const DT = KNEE_TOP.map(hipToPedal);
+  const DB = KNEE_BOTTOM.map(hipToPedal);
+  const combos = { 1: [DT[0], DB[0]], 2: [DT[0], DB[1]], 3: [DT[1], DB[0]], 4: [DT[1], DB[1]] };
+
+  const H = {}, F = {};
+  for (const k of [1, 2, 3, 4]) {
+    const dt = combos[k][0], db = combos[k][1];
+    const y = (db * db - dt * dt) / (4 * CRANK_R);
+    const xSq = db * db - Math.pow(y + CRANK_R, 2);
+    H[k] = (y - SADDLE_REF[1]) / SADDLE_H_STEP[1];
+    if (xSq < 0) {
+      F[k] = 0.0;
+    } else {
+      const x = -Math.sqrt(xSq);
+      F[k] = (x - (SADDLE_REF[0] + SADDLE_H_STEP[0] * H[k])) / SADDLE_FA_DX;
+    }
+  }
+
+  let hRaw = 0, fRaw = 0;
+  for (const k of Object.keys(SADDLE_HEIGHT_COEF)) hRaw += SADDLE_HEIGHT_COEF[k] * H[k];
+  for (const k of Object.keys(SADDLE_FOREAFT_COEF)) fRaw += SADDLE_FOREAFT_COEF[k] * F[k];
+
+  const h = Math.floor(hRaw * 2 + 1e-9) / 2;   // round DOWN to 0.5
+  const f = roundHalfEven(fRaw);
+  return { h: clip(h, "saddle_h"), f: clip(f, "saddle_fa"), hRaw, fRaw };
+}
+
+// STAGE 2: handlebars (from the saddle position + humerus, radius, torso)
+function handlebarSettings(saddleH, saddleFa, torso, humerus, radius) {
+  const xH = SADDLE_REF[0] + SADDLE_H_STEP[0] * saddleH + SADDLE_FA_DX * saddleFa;
+  const yH = SADDLE_REF[1] + SADDLE_H_STEP[1] * saddleH;
+
+  let bhMin = Infinity, bhMax = -Infinity, bfMin = Infinity, bfMax = -Infinity, nOk = 0;
+
+  for (let B = BACK_ANGLE[0]; B <= BACK_ANGLE[1]; B++) {
+    for (let AW = SHOULDER_WRIST_ANGLE[0]; AW <= SHOULDER_WRIST_ANGLE[1]; AW++) {
+      for (let TE = ELBOW_FLEXION[0]; TE <= ELBOW_FLEXION[1]; TE++) {
+        const xS = xH + torso * Math.cos(rad(B));
+        const yS = yH + torso * Math.sin(rad(B));
+        const dSW = Math.sqrt(humerus * humerus + radius * radius + 2 * humerus * radius * Math.cos(rad(TE)));
+        const psi = 180 - B - AW;
+        const xW = xS + dSW * Math.cos(rad(psi));
+        const yW = yS - dSW * Math.sin(rad(psi));
+
+        const delta = deg(Math.acos((humerus * humerus + dSW * dSW - radius * radius) / (2 * humerus * dSW)));
+        const alphaE = AW - delta;
+        const ok = alphaE >= SHOULDER_ELBOW_LIMITS[0] && alphaE <= SHOULDER_ELBOW_LIMITS[1] && xW > xS;
+        if (!ok) continue;
+
+        const bh = (yW - BAR_REF[1]) / BAR_H_STEP[1];
+        const bf = (xW - (BAR_REF[0] + BAR_H_STEP[0] * bh)) / BAR_FA_DX;
+        if (bh < bhMin) bhMin = bh;
+        if (bh > bhMax) bhMax = bh;
+        if (bf < bfMin) bfMin = bf;
+        if (bf > bfMax) bfMax = bf;
+        nOk++;
+      }
+    }
+  }
+  if (nOk === 0) throw new Error("No realistic riding posture found for these measurements.");
+
+  const hRaw = BAR_HEIGHT_COEF.const + BAR_HEIGHT_COEF.min * bhMin + BAR_HEIGHT_COEF.max * bhMax;
+  const fRaw = BAR_FOREAFT_COEF.const + BAR_FOREAFT_COEF.min * bfMin + BAR_FOREAFT_COEF.max * bfMax;
+  const h = roundHalfEven(hRaw * 2) / 2;       // nearest 0.5
+  const f = roundHalfEven(fRaw);
+  return { h: clip(h, "bar_h"), f: clip(f, "bar_fa"), hRaw, fRaw, nOk };
+}
+
+// FULL PIPELINE
+function predict(hip, wrist, elbow, shoulder) {
+  const humerus = shoulder - elbow, radius = elbow - wrist, torso = shoulder - hip;
+  if (Math.min(humerus, radius, torso) <= 0) {
+    throw new Error("Heights must increase: wrist < elbow < shoulder, and hip < shoulder.");
+  }
+  const s = saddleSettings(hip);
+  const b = handlebarSettings(s.h, s.f, torso, humerus, radius);
+  return {
+    saddle_h: s.h, saddle_fa: s.f, bar_h: b.h, bar_fa: b.f,
+    raw: { saddle_h: s.hRaw, saddle_fa: s.fRaw, bar_h: b.hRaw, bar_fa: b.fRaw },
+    humerus, radius, torso, postures: b.nOk
+  };
+}
+
+if (typeof globalThis !== "undefined") globalThis.predict = predict;
+
+/* ============================ PAGE ============================ */
+if (typeof document !== "undefined") {
+  const $ = id => document.getElementById(id);
+
+  MARKERS.forEach(mk => {
+    const wrap = document.createElement("label");
+    wrap.className = "marker";
+    wrap.innerHTML =
+      '<div class="name"><span class="swatch" style="background:' + mk.color + '"></span><span>' + mk.label + '</span></div>' +
+      '<input type="number" inputmode="decimal" step="any" min="0" id="in-' + mk.key + '" aria-label="' + mk.label + '">';
+    $("markers").appendChild(wrap);
+  });
+
+  const ROWS = [
+    { label: "Saddle height",      key: "saddle_h",  digits: 1 },
+    { label: "Saddle fore-aft",    key: "saddle_fa", digits: 0 },
+    { label: "Handlebar height",   key: "bar_h",     digits: 1 },
+    { label: "Handlebar fore-aft", key: "bar_fa",    digits: 0 }
+  ];
+
+
+  // ---------- Stick figure ----------
+  // Frame: origin = crank centre, x forward, y up (cm), the same frame the model uses.
+  let last = null;
+  const TORSO_GUIDE = [45, 75];   // degrees from horizontal
+
+  function twoCircle(A, B, ra, rb) {
+    let dx = B[0] - A[0], dy = B[1] - A[1];
+    let d = Math.hypot(dx, dy);
+    const lo = Math.abs(ra - rb) + 0.01, hi = ra + rb - 0.01;
+    const dc = Math.min(Math.max(d, lo), hi);
+    const ux = dx / d, uy = dy / d;
+    const a = (ra * ra - rb * rb + dc * dc) / (2 * dc);
+    const hh = Math.sqrt(Math.max(0, ra * ra - a * a));
+    const mx = A[0] + a * ux, my = A[1] + a * uy;
+    return [[mx - hh * uy, my + hh * ux], [mx + hh * uy, my - hh * ux]];
+  }
+
+  // Place the shoulder so the hands reach the handlebar at the recommended setting
+  function solveUpperBody(Hp, G, torso, hum, rad) {
+    let best = null;
+    for (let beta = 35; beta <= 80; beta += 0.25) {
+      const S = [Hp[0] + torso * Math.cos(rad_(beta)), Hp[1] + torso * Math.sin(rad_(beta))];
+      const d = Math.hypot(G[0] - S[0], G[1] - S[1]);
+      if (d > hum + rad - 0.01 || d < Math.abs(hum - rad) + 0.01) continue;
+      const c = (d * d - hum * hum - rad * rad) / (2 * hum * rad);
+      const te = deg_(Math.acos(Math.min(1, Math.max(-1, c))));
+      const out = (x, lo, hi) => x < lo ? lo - x : x > hi ? x - hi : 0;
+      const cost = out(te, ELBOW_FLEXION[0], ELBOW_FLEXION[1]) + out(beta, TORSO_GUIDE[0], TORSO_GUIDE[1]) + 0.01 * Math.abs(beta - 57.5);
+      if (!best || cost < best.cost) best = { cost, beta, S };
+    }
+    if (!best) {
+      const beta = 57.5;
+      best = { beta, S: [Hp[0] + torso * Math.cos(rad_(beta)), Hp[1] + torso * Math.sin(rad_(beta))] };
+      best.E = [(best.S[0] + G[0]) / 2, (best.S[1] + G[1]) / 2];
+      return best;
+    }
+    const pair = twoCircle(best.S, G, hum, rad);
+    best.E = pair[0][1] < pair[1][1] ? pair[0] : pair[1];   // elbow bows downward
+    return best;
+  }
+  const rad_ = d => d * Math.PI / 180, deg_ = r => r * 180 / Math.PI;
+
+  // Tapered limb segment (math coords). Dark halo first, then the fill, so overlapping parts stay readable.
+  function taper(A, B, ra, rb, fill) {
+    const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy) || 1;
+    const nx = -dy / d, ny = dx / d;
+    const P = (pt, r, s) => [pt[0] + s * nx * r, pt[1] + s * ny * r];
+    const poly = [P(A, ra, 1), P(B, rb, 1), P(B, rb, -1), P(A, ra, -1)].map(q => q[0].toFixed(2) + "," + (-q[1]).toFixed(2)).join(" ");
+    const c = (pt, r) => '<circle cx="' + pt[0].toFixed(2) + '" cy="' + (-pt[1]).toFixed(2) + '" r="' + r.toFixed(2) + '"/>';
+    const shapes = c(A, ra) + '<polygon points="' + poly + '"/>' + c(B, rb);
+    return '<g fill="#0e0c14" stroke="#0e0c14" stroke-width="1.5" stroke-linejoin="round">' + shapes + '</g><g fill="' + fill + '">' + shapes + '</g>';
+  }
+
+  // Arrow from A to B (math coords) with a filled head
+  function arrow(A, B, cls) {
+    const dx = B[0] - A[0], dy = B[1] - A[1], d = Math.hypot(dx, dy), ux = dx / d, uy = dy / d;
+    const hl = 3.2, hw = 1.7;
+    const base = [B[0] - ux * hl, B[1] - uy * hl];
+    const p1 = [base[0] - uy * hw, base[1] + ux * hw], p2 = [base[0] + uy * hw, base[1] - ux * hw];
+    const X = q => q[0].toFixed(2) + "," + (-q[1]).toFixed(2);
+    return '<polyline class="' + cls + '" points="' + X(A) + " " + X(base) + '"/>' +
+           '<polygon points="' + [X(B), X(p1), X(p2)].join(" ") + '" fill="#efebff"/>';
+  }
+
+  function renderFigure() {
+    if (!last) return;
+    const p = last.p, v = last.v;
+    const femur = FEMUR_RATIO * v.hip, tibia = TIBIA_RATIO * v.hip;
+    const torso = v.shoulder - v.hip, hum = v.shoulder - v.elbow, rd = v.elbow - v.wrist;
+
+    const Hp = [SADDLE_REF[0] + SADDLE_H_STEP[0] * p.saddle_h + SADDLE_FA_DX * p.saddle_fa,
+                SADDLE_REF[1] + SADDLE_H_STEP[1] * p.saddle_h];
+    const G = [BAR_REF[0] + BAR_H_STEP[0] * p.bar_h + BAR_FA_DX * p.bar_fa,
+               BAR_REF[1] + BAR_H_STEP[1] * p.bar_h];
+    const up = solveUpperBody(Hp, G, torso, hum, rd);
+    const S = up.S, E = up.E;
+    const headDir = rad_(up.beta - 14);
+    const Hd = [S[0] + 14.5 * Math.cos(headDir), S[1] + 14.5 * Math.sin(headDir)];
+    const Mid = [Hp[0] + 0.55 * (S[0] - Hp[0]), Hp[1] + 0.55 * (S[1] - Hp[1])];
+
+    const t = parseFloat($("pedal").value);                       // clock angle: 0 = top, 90 = front
+    const pedalAt = tt => [CRANK_R * Math.sin(rad_(tt)), CRANK_R * Math.cos(rad_(tt))];
+    const leg = pedalPt => {
+      const pair = twoCircle(Hp, pedalPt, femur, tibia);
+      return pair[0][0] > pair[1][0] ? pair[0] : pair[1];          // knee points forward
+    };
+    const Pn = pedalAt(t), Pf = pedalAt(t + 180);
+    const Kn = leg(Pn), Kf = leg(Pf);
+    const P3 = pedalAt(90), P9 = pedalAt(270);
+    const kneeTop = Math.max(leg(P3)[1], 0) + 3;                     // plumb lines start at about knee height
+
+    let guide = "";
+    const floorY = -38;
+    const XY = pt => pt[0].toFixed(2) + "," + (-pt[1]).toFixed(2);
+    const line = (pts, cls) => '<polyline class="' + cls + '" points="' + pts.map(XY).join(" ") + '"/>';
+    const NEAR = "#efebff", FAR = "#8d7fc9";
+
+    const leg_ = (K, P, col) =>
+      taper(Hp, K, 5.0, 3.5, col) + taper(K, P, 3.3, 1.9, col) +
+      taper([P[0] - 7, P[1] - 0.5], [P[0] + 10, P[1] - 1.8], 1.9, 1.3, col);   // shoe: heel to toe
+
+    // bounds
+    const xs = [Math.max(leg(P3)[0] + 26, 24) + 74, Hp[0] - 75, Hd[0] - 70, Hd[0] + 88, G[0] + 40, S[0] - 8, Hd[0] + 10, -34, 56, CRANK_R + 12];
+    const ys = [Hd[1] + 32, floorY - 28, G[1] + 5];
+    const x0 = Math.min.apply(null, xs), x1 = Math.max.apply(null, xs);
+    const y0 = Math.min.apply(null, ys), y1 = Math.max.apply(null, ys);
+    const svg = $("figure");
+    svg.setAttribute("viewBox", x0.toFixed(1) + " " + (-y1).toFixed(1) + " " + (x1 - x0).toFixed(1) + " " + (y1 - y0).toFixed(1));
+
+    let s = '<style>' +
+      '.fr{fill:none;stroke:#efebff;stroke-opacity:.30;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}' +
+      '.base{fill:none;stroke:#efebff;stroke-opacity:.5;stroke-width:2.4;stroke-linecap:round}' +
+      '.crank{fill:none;stroke:#efebff;stroke-opacity:.7;stroke-width:1.8;stroke-linecap:round}' +
+      '.sd{fill:none;stroke:#7d00ea;stroke-width:3.6;stroke-linecap:round}' +
+      '.bar{fill:none;stroke:#efebff;stroke-opacity:.55;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}' +
+      '.ar{fill:none;stroke:#efebff;stroke-width:1.2;stroke-linecap:round}' +
+      '.ld{fill:none;stroke:#efebff;stroke-opacity:.8;stroke-width:.6}' +
+      '.pl{fill:none;stroke:#efebff;stroke-opacity:.7;stroke-width:.7;stroke-dasharray:1.6 1.4}' +
+      '.lb{font-family:"GT Pressura","DM Mono",ui-monospace,monospace;font-weight:300;font-size:3.6px;letter-spacing:.4px;fill:#efebff;opacity:.9}' +
+      '</style>';
+
+    // crank sweep + bike
+    s += '<circle cx="0" cy="0" r="' + CRANK_R + '" fill="none" stroke="#efebff" stroke-opacity=".14" stroke-width=".8" stroke-dasharray="1.5 2.5"/>';
+    s += line([[-34, floorY], [56, floorY]], "base");
+    s += line([[-28, floorY], [Hp[0], Hp[1] - 5.5]], "fr");                       // seat post
+    s += line([[-27, floorY + 26], [0, 0], [44, floorY + 26]], "fr");           // frame to crank
+    s += line([[46, floorY], [G[0] - 6, G[1] - 8]], "fr");                      // handlebar post
+    s += line([[G[0] - 6, G[1] - 8], [G[0] - 3, G[1] - 2], G], "bar");          // handlebar
+
+    // plumb line at the 3 o'clock pedal spindle
+    {
+      const px = P3[0];
+      s += line([[px, kneeTop], [px, floorY + 7]], "pl");
+      s += '<polygon points="' + px.toFixed(2) + "," + (-(floorY + 7)).toFixed(2) + " " + (px + 1.7).toFixed(2) + "," + (-(floorY + 3.8)).toFixed(2) +
+           " " + px.toFixed(2) + "," + (-(floorY + 0.8)).toFixed(2) + " " + (px - 1.7).toFixed(2) + "," + (-(floorY + 3.8)).toFixed(2) + '" fill="#7d00ea" stroke="#efebff" stroke-width=".6"/>';
+      s += '<circle cx="' + px.toFixed(2) + '" cy="0" r="1.5" fill="#0e0c14" stroke="#efebff" stroke-width=".9"/>';
+    }
+
+    // torso-angle guide: rays at 45 and 75 degrees from horizontal, starting at the back of the glutes
+    {
+      const V = [Hp[0] - 6.5, Hp[1] - 1.5];
+      const L = torso * 1.05, a1 = rad_(TORSO_GUIDE[0]), a2 = rad_(TORSO_GUIDE[1]);
+      const e1 = [V[0] + L * Math.cos(a1), V[1] + L * Math.sin(a1)];
+      const e2 = [V[0] + L * Math.cos(a2), V[1] + L * Math.sin(a2)];
+      let wedge = [V];
+      for (let k = 0; k <= 12; k++) { const aa = a1 + (a2 - a1) * k / 12; wedge.push([V[0] + L * Math.cos(aa), V[1] + L * Math.sin(aa)]); }
+      guide += '<polygon points="' + wedge.map(XY).join(" ") + '" fill="#7d00ea" fill-opacity=".38"/>';
+      guide += line([V, e1], "pl") + line([V, e2], "pl");
+      guide += line([V, [V[0] + L * 0.6, V[1]]], "pl");                              // horizontal reference
+    }
+
+    // far leg, saddle, body
+    s += line([[0, 0], Pf], "crank");
+    s += leg_(Kf, Pf, FAR);
+    s += line([[Hp[0] - 10, Hp[1] - 5.5], [Hp[0] + 7, Hp[1] - 5.5]], "sd");     // saddle
+    s += taper(Hp, Mid, 6.0, 4.6, NEAR) + taper(Mid, S, 4.6, 5.0, NEAR);         // torso
+    s += line([[0, 0], Pn], "crank");
+    s += leg_(Kn, Pn, NEAR);                                                      // near leg
+    s += taper(S, Hd, 2.4, 2.0, NEAR);                                           // neck
+    s += '<g fill="#0e0c14" stroke="#0e0c14" stroke-width="1.8"><circle cx="' + Hd[0].toFixed(2) + '" cy="' + (-Hd[1]).toFixed(2) + '" r="5.6"/></g>' +
+         '<circle cx="' + Hd[0].toFixed(2) + '" cy="' + (-Hd[1]).toFixed(2) + '" r="5.6" fill="' + NEAR + '"/>';
+    s += taper(S, E, 3.2, 2.4, NEAR) + taper(E, G, 2.3, 1.7, NEAR);              // arm
+    s += '<circle cx="' + G[0].toFixed(2) + '" cy="' + (-G[1]).toFixed(2) + '" r="2.7" fill="' + NEAR + '" stroke="#0e0c14" stroke-width="1"/>' +
+         '<circle cx="' + G[0].toFixed(2) + '" cy="' + (-G[1]).toFixed(2) + '" r="1.5" fill="#7d00ea"/>';
+    s += '<circle cx="0" cy="0" r="2.2" fill="#0e0c14" stroke="#efebff" stroke-width="1.2"/>';
+
+    s += guide;
+
+    // callout box helper (math coords: left, top)
+    const boxW = lines => Math.max.apply(null, lines.map(l => l.length)) * 2.75 + 7;
+    const box = (left, top, lines) => {
+      const w = boxW(lines), h = lines.length * 4.6 + 3.4;
+      let o = '<rect x="' + left.toFixed(2) + '" y="' + (-top).toFixed(2) + '" width="' + w.toFixed(2) + '" height="' + h.toFixed(2) +
+              '" rx="2" fill="#0e0c14" fill-opacity=".78" stroke="#efebff" stroke-width=".8"/>';
+      lines.forEach((l, i) => {
+        o += '<text class="lb" x="' + (left + 3.5).toFixed(2) + '" y="' + (-top + 4.6 + i * 4.6).toFixed(2) + '">' + l + '</text>';
+      });
+      return { svg: o, w: w, h: h };
+    };
+
+    // relaxed elbows: boxed callout above the elbow with an arrow pointing at it
+    {
+      const bx = E[0] + 10, by = E[1] + 27;
+      const bb = box(bx, by, ["RELAXED BEND", "IN THE ELBOWS"]);
+      s += bb.svg;
+      const from = [bx + 5, by - bb.h];
+      const dx = E[0] - from[0], dy = E[1] - from[1], dd = Math.hypot(dx, dy);
+      s += arrow(from, [E[0] - dx / dd * 4, E[1] - dy / dd * 4], "ar");
+    }
+
+    // saddle fore-aft: double arrow (forward and back) with a boxed callout
+    {
+      const sy = Hp[1] - 5.5, sx = Hp[0] - 11;
+      s += arrow([sx - 8, sy], [sx - 17, sy], "ar");
+      s += arrow([sx - 8, sy], [sx + 0.5, sy], "ar");
+      const bb = box(sx - 60, sy - 5, ["ADJUST FORWARD AND BACK", "TO HELP ALIGN KNEES", "OVER PEDALS"]);
+      s += bb.svg;
+    }
+
+    // saddle height: boxed callout with an arrow to the near (white) knee
+    {
+      const H1 = ["ADJUST SADDLE HEIGHT", "TO ACHIEVE A SOFT BEND", "IN KNEE AT THE BOTTOM", "OF A PEDAL STROKE"];
+      const bl = Math.max(Kn[0] + 26, 24), bh = H1.length * 4.6 + 3.4;
+      const bt = Kn[1] - 4 + bh / 2;
+      s += box(bl, bt, H1).svg;
+      const from = [bl - 0.5, bt - bh / 2], dx = Kn[0] - from[0], dy = Kn[1] - from[1], dd = Math.hypot(dx, dy);
+      s += arrow(from, [Kn[0] - dx / dd * 4.5, Kn[1] - dy / dd * 4.5], "ar");
+    }
+
+    // torso lean arrows above the head, each with a boxed label; torso-angle box between them
+    {
+      const ay = Hd[1] + 12, ax = Hd[0];
+      const L1 = ["MORE UPRIGHT FOR", "LOWER BACK PAIN"], R1 = ["FARTHER FORWARD FOR", "MAXIMUM CORE ENGAGEMENT"], T1 = ["45\u201375\u00b0 TORSO ANGLE"];
+      const bh2 = 2 * 4.6 + 3.4, bh1 = 4.6 + 3.4;
+      s += arrow([ax - 3, ay], [ax - 21, ay], "ar");
+      s += box(ax - 22 - boxW(L1), ay + bh2 / 2, L1).svg;
+      s += arrow([ax + 3, ay], [ax + 21, ay], "ar");
+      s += box(ax + 22, ay + bh2 / 2, R1).svg;
+      s += box(ax - boxW(T1) / 2, ay + 9 + bh1, T1).svg;
+    }
+
+    // knee/pedal alignment: boxed note under the floor with an arrow up to the plumb line
+    {
+      const px = P3[0], N1 = ["KNEE AND PEDAL SHOULD", "ALIGN AT 3 O\u2019CLOCK", "AND 9 O\u2019CLOCK"];
+      const bw = boxW(N1);
+      s += box(px - bw / 2, floorY - 7, N1).svg;
+      s += arrow([px, floorY - 6], [px, floorY + 0.4], "ar");
+    }
+    svg.setAttribute('data-beta', up.beta.toFixed(1));
+    svg.innerHTML = s;
+  }
+  $("pedal").addEventListener("input", renderFigure);
+
+  function calculate() {
+    const v = {};
+    let firstBad = null;
+    for (const mk of MARKERS) {
+      const el = $("in-" + mk.key);
+      const n = parseFloat(el.value);
+      const bad = el.value.trim() === "" || isNaN(n) || n <= 0;
+      el.classList.toggle("invalid", bad);
+      if (bad && !firstBad) firstBad = el;
+      v[mk.key] = n;
+    }
+    if (firstBad) { $("results").hidden = true; firstBad.focus(); return; }
+
+    let p;
+    try {
+      p = predict(v.hip, v.wrist, v.elbow, v.shoulder);
+    } catch (e) {
+      MARKERS.forEach(mk => $("in-" + mk.key).classList.add("invalid"));
+      $("results").hidden = true;
+      return;
+    }
+
+    const out = $("settings");
+    out.innerHTML = "";
+    ROWS.forEach(r => {
+      const card = document.createElement("div");
+      card.className = "setting";
+      card.innerHTML =
+        '<div class="label detail">' + r.label + '</div>' +
+        '<div><div class="value">' + p[r.key].toFixed(r.digits) + '</div>' +
+        (SHOW_TYPICAL_ERROR ? '<div class="err detail">\u00b1' + EXPECTED_ERROR[r.key].toFixed(2) + '</div>' : '') +
+        '</div>';
+      out.appendChild(card);
+    });
+    last = { p: p, v: v };
+    $("results").hidden = false;
+    renderFigure();
+    $("results").scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+
+  $("calc").addEventListener("click", calculate);
+  document.addEventListener("keydown", e => { if (e.key === "Enter") calculate(); });
+  MARKERS.forEach(mk => $("in-" + mk.key).addEventListener("input", e => e.target.classList.remove("invalid")));
+  $("reset").addEventListener("click", () => {
+    MARKERS.forEach(mk => { const el = $("in-" + mk.key); el.value = ""; el.classList.remove("invalid"); });
+    $("results").hidden = true;
+  });
+
+}
+</script>
+</body>
+</html>
